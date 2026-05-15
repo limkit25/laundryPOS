@@ -21,9 +21,11 @@
 									</div>
 								</div>
 							</div>
-							<h1 class="mt-1 mb-3">142</h1>
+							<h1 class="mt-1 mb-3">{{ number_format($ordersToday) }}</h1>
 							<div class="mb-0">
-								<span class="text-success"> <i class="mdi mdi-arrow-bottom-right"></i> +3.65% </span>
+								<span class="text-{{ $orderDiff >= 0 ? 'success' : 'danger' }}"> 
+                                    <i class="mdi mdi-arrow-bottom-right"></i> {{ ($orderDiff >= 0 ? '+' : '') . $orderDiff }}% 
+                                </span>
 								<span class="text-muted">Dibanding kemarin</span>
 							</div>
 						</div>
@@ -42,9 +44,11 @@
 									</div>
 								</div>
 							</div>
-							<h1 class="mt-1 mb-3">Rp 2.150.000</h1>
+							<h1 class="mt-1 mb-3">Rp {{ number_format($revenueToday, 0, ',', '.') }}</h1>
 							<div class="mb-0">
-								<span class="text-success"> <i class="mdi mdi-arrow-bottom-right"></i> +6.65% </span>
+								<span class="text-{{ $revenueDiff >= 0 ? 'success' : 'danger' }}"> 
+                                    <i class="mdi mdi-arrow-bottom-right"></i> {{ ($revenueDiff >= 0 ? '+' : '') . $revenueDiff }}% 
+                                </span>
 								<span class="text-muted">Dibanding kemarin</span>
 							</div>
 						</div>
@@ -78,13 +82,13 @@
 		new Chart(document.getElementById("chartjs-dashboard-line"), {
 			type: "line",
 			data: {
-				labels: ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"],
+				labels: @json($weeklyLabels),
 				datasets: [{
 					label: "Pesanan",
 					fill: true,
 					backgroundColor: gradient,
 					borderColor: window.theme.primary,
-					data: [21, 15, 18, 19, 15, 25, 34]
+					data: @json($weeklyData)
 				}]
 			},
 			options: {
@@ -94,7 +98,7 @@
 				hover: { intersect: true },
 				plugins: { filler: { propagate: false } },
 				scales: {
-					xAxes: [{ reverse: true, gridLines: { color: "rgba(0,0,0,0.0)" } }],
+					xAxes: [{ reverse: false, gridLines: { color: "rgba(0,0,0,0.0)" } }],
 					yAxes: [{ ticks: { stepSize: 5 }, display: true, borderDash: [3, 3], gridLines: { color: "rgba(0,0,0,0.0)" } }]
 				}
 			}
