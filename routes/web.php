@@ -1,0 +1,72 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\OutletController;
+use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\MembershipPackageController;
+use App\Http\Controllers\MemberController;
+use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\WebAuthController;
+use App\Http\Controllers\ReportController;
+
+Route::get('/login', [WebAuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [WebAuthController::class, 'login']);
+Route::post('/logout', [WebAuthController::class, 'logout'])->name('logout');
+
+// Route sementara untuk membuat user pertama (HAPUS SETELAH BERHASIL LOGIN)
+Route::get('/setup-admin', function () {
+    try {
+        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+    } catch (\Exception $e) {
+        // Silently fail if already migrated or other issues
+    }
+    
+    $user = \App\Models\User::updateOrCreate(
+        ['email' => 'admin@sysdos.com'],
+        [
+            'name' => 'Super Admin',
+            'password' => \Illuminate\Support\Facades\Hash::make('password'),
+            'role' => 'superadmin',
+            'outlet_id' => null,
+        ]
+    );
+    return "User Admin berhasil dibuat/diperbarui: admin@sysdos.com / password. Silakan login.";
+});
+
+Route::get('/debug-user', function () {
+    if (!auth()->check()) return "Belum login.";
+    return [
+        'id' => auth()->id(),
+        'name' => auth()->user()->name,
+        'email' => auth()->user()->email,
+        'role' => auth()->user()->role,
+        'outlet_id' => auth()->user()->outlet_id,
+    ];
+});
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/', function () {
+        return view('dashboard');
+    });
+
+    Route::resource('outlets', OutletController::class);
+    Route::resource('services', ServiceController::class);
+    Route::resource('membership-packages', MembershipPackageController::class);
+    
+    Route::get('members/{member}/subscribe', [MemberController::class, 'subscribe'])->name('members.subscribe');
+    Route::post('members/{member}/subscribe', [MemberController::class, 'processSubscribe'])->name('members.subscribe.process');
+    Route::resource('members', MemberController::class);
+    
+    Route::get('transactions/production', [TransactionController::class, 'production'])->name('transactions.production');
+    Route::get('transactions', [TransactionController::class, 'index'])->name('transactions.index');
+    Route::get('transactions/{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
+    
+    Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+    
+    Route::get('expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+    Route::resource('users', UserController::class);
+
+    Route::post('switch-outlet', [\App\Http\Controllers\OutletSwitcherController::class, 'switch'])->name('outlets.switch');
+});

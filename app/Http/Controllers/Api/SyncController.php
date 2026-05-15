@@ -1,0 +1,181 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Outlet;
+use App\Models\Service;
+use App\Models\MembershipPackage;
+use App\Models\Member;
+use App\Models\Transaction;
+use App\Models\TransactionItem;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+class SyncController extends Controller
+{
+    private function validateToken(Request $request)
+    {
+        // Cek apakah request datang dari User yang terautentikasi (via Sanctum)
+        if ($user = auth('sanctum')->user()) {
+            if ($user->role === 'superadmin') {
+                // Superadmin bisa mengakses semua outlet, ambil dari header X-Outlet-ID jika ada
+                $outletId = $request->header('X-Outlet-ID');
+                return $outletId ? Outlet::find($outletId) : Outlet::first();
+            }
+            
+            // Manager atau Kasir hanya bisa akses outlet yang ditugaskan ke mereka
+            $outletId = $request->header('X-Outlet-ID');
+            if ($outletId) {
+                return $user->outlets()->where('outlets.id', $outletId)->first();
+            }
+            return $user->outlets()->first();
+        }
+
+        // Fallback: Gunakan Access Token Outlet (cara lama)
+        $token = $request->bearerToken();
+        if (!$token) return null;
+        return Outlet::where('access_token', $token)->first();
+    }
+
+    public function getMasterData(Request $request)
+    {
+        $outlet = $this->validateToken($request);
+        if (!$outlet) return response()->json(['message' => 'Unauthorized'], 401);
+
+        return response()->json([
+            'outlet' => $outlet,
+            'services' => Service::whereHas('outlets', function($q) use ($outlet) {
+                $q->where('outlets.id', $outlet->id);
+            })->get(),
+            'membership_packages' => MembershipPackage::whereHas('outlets', function($q) use ($outlet) {
+                $q->where('outlets.id', $outlet->id);
+            })->get(),
+            'members' => Member::all(),
+            'transactions' => Transaction::where('outlet_id', $outlet->id)->latest()->take(100)->get(),
+        ]);
+    }
+
+    public function updateOutlet(Request $request)
+    {
+        $outlet = $this->validateToken($request);
+        if (!$outlet) return response()->json(['message' => 'Unauthorized'], 401);
+
+        $data = $request->all();
+        $outlet->update([
+            'name' => $data['name'],
+            'address' => $data['address'],
+            'phone' => $data['phone'],
+        ]);
+
+        return response()->json(['message' => 'Outlet updated', 'outlet' => $outlet]);
+    }
+
+    public function uploadService(Request $request)
+    {
+        $outlet = $this->validateToken($request);
+        if (!$outlet) return response()->json(['message' => 'Unauthorized'], 401);
+
+        $services = $request->all();
+        foreach ($services as $s) {
+            $service = Service::updateOrCreate(
+                ['name' => $s['name'], 'category' => $s['category'] ?? 'Lainnya', 'unit' => $s['unit'] ?? 'Kg'],
+                ['price' => $s['price']]
+            );
+            
+            // Link to this outlet if not already linked
+            if (!$service->outlets()->where('outlets.id', $outlet->id)->exists()) {
+                $service->outlets()->attach($outlet->id);
+            }
+        }
+
+        return response()->json(['message' => 'Services synced']);
+    }
+
+    public function uploadTransaction(Request $request)
+    {
+        $outlet = $this->validateToken($request);
+        if (!$outlet) return response()->json(['message' => 'Unauthorized'], 401);
+
+        $data = $request->all();
+
+        try {
+            return DB::transaction(function () use ($data, $outlet) {
+                $transaction = Transaction::updateOrCreate(
+                    ['invoice_number' => $data['invoice_number']],
+                    [
+                        'outlet_id' => $outlet->id,
+                        'customer_name' => $data['customer_name'] ?? 'Pelanggan',
+                        'customer_phone' => $data['customer_phone'],
+                        'total_amount' => $data['total_amount'] ?? 0,
+                        'payment_status' => $data['payment_status'] ?? 'Unpaid',
+                        'payment_method' => $data['payment_method'] ?? 'Tunai',
+                        'order_status' => $data['order_status'] ?? 'Received',
+                        'proof_image_path' => $data['proof_image_path'] ?? null,
+                        'created_at' => $data['created_at'] ?? now(),
+                    ]
+                );
+
+                if (isset($data['items'])) {
+                    $transaction->items()->delete();
+                    
+                    foreach ($data['items'] as $item) {
+                        // Pastikan service_id valid di database MySQL
+                        $serviceExists = Service::find($item['service_id']);
+                        if ($serviceExists) {
+                            $transaction->items()->create([
+                                'service_id' => $item['service_id'],
+                                'qty' => $item['qty'] ?? 1,
+                                'subtotal' => $item['subtotal'] ?? 0,
+                            ]);
+                        } else {
+                            Log::warning("Service ID {$item['service_id']} not found in MySQL. Skipping item.");
+                        }
+                    }
+                }
+
+                return response()->json(['message' => 'Transaction synced', 'id' => $transaction->id]);
+            });
+        } catch (\Exception $e) {
+            Log::error("Sync Error: " . $e->getMessage());
+            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
+        }
+    }
+
+    public function uploadMember(Request $request)
+    {
+        $outlet = $this->validateToken($request);
+        if (!$outlet) return response()->json(['message' => 'Unauthorized'], 401);
+
+        $data = $request->all();
+        $member = Member::updateOrCreate(
+            ['phone' => $data['phone']],
+            [
+                'name' => $data['name'],
+                'address' => $data['address'] ?? null,
+                'balance_kiloan' => $data['balance_kiloan'] ?? 0,
+                'balance_satuan' => $data['balance_satuan'] ?? 0,
+            ]
+        );
+
+        return response()->json(['message' => 'Member synced', 'id' => $member->id]);
+    }
+
+    public function uploadExpense(Request $request)
+    {
+        $outlet = $this->validateToken($request);
+        if (!$outlet) return response()->json(['message' => 'Unauthorized'], 401);
+
+        $data = $request->all();
+        $expense = \App\Models\Expense::create([
+            'outlet_id' => $outlet->id,
+            'category' => $data['category'],
+            'amount' => $data['amount'],
+            'notes' => $data['notes'] ?? null,
+            'date' => $data['date'] ?? now()->toDateString(),
+        ]);
+
+        return response()->json(['message' => 'Expense synced', 'id' => $expense->id]);
+    }
+}
