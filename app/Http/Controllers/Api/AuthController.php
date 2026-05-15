@@ -45,7 +45,7 @@ class AuthController extends Controller
                     'name' => $user->name,
                     'email' => $user->email,
                     'role' => $user->role,
-                    'outlet_id' => $user->outlet_id,
+                    'outlets' => $user->outlets,
                 ],
                 'access_token' => $token,
                 'token_type' => 'Bearer',
