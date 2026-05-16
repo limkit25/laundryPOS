@@ -12,6 +12,7 @@ use App\Models\TransactionItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\File;
 
 class SyncController extends Controller
 {
@@ -141,6 +142,49 @@ class SyncController extends Controller
             Log::error("Sync Error: " . $e->getMessage());
             return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
         }
+    }
+
+    public function uploadProofImage(Request $request)
+    {
+        $outlet = $this->validateToken($request);
+        if (!$outlet) return response()->json(['message' => 'Unauthorized'], 401);
+
+        $request->validate([
+            'invoice_number' => 'required',
+            'image' => 'required|image|max:5120', // Max 5MB
+        ]);
+
+        $transaction = Transaction::where('invoice_number', $request->invoice_number)
+            ->where('outlet_id', $outlet->id)
+            ->first();
+
+        if (!$transaction) {
+            return response()->json(['message' => 'Transaction not found'], 404);
+        }
+
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $filename = $request->invoice_number . '_' . time() . '.' . $file->getClientOriginalExtension();
+            
+            // Pastikan folder public/proofs ada
+            if (!File::exists(public_path('proofs'))) {
+                File::makeDirectory(public_path('proofs'), 0755, true);
+            }
+            
+            // Simpan langsung ke folder public untuk menghindari masalah symlink
+            $file->move(public_path('proofs'), $filename);
+            
+            // Update transaction with the public path
+            $transaction->proof_image_path = 'proofs/' . $filename;
+            $transaction->save();
+
+            return response()->json([
+                'message' => 'Proof image uploaded successfully',
+                'url' => asset($transaction->proof_image_path)
+            ]);
+        }
+
+        return response()->json(['message' => 'No image provided'], 400);
     }
 
     public function uploadMember(Request $request)

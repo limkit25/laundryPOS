@@ -73,6 +73,14 @@
         .status-received { background: #e3f2fd; color: #0d47a1; }
         .status-production { background: #fff3e0; color: #e65100; }
         .status-finished { background: #e8f5e9; color: #1b5e20; }
+        .status-delivered { background: #1b5e20; color: #fff; }
+
+        .proof-image {
+            width: 100%;
+            border-radius: 12px;
+            margin-top: 15px;
+            border: 1px solid #eee;
+        }
 
         .invoice-info h2 {
             font-size: 20px;
@@ -121,7 +129,26 @@
         .timeline-item.active::before {
             background: var(--primary);
             border-color: var(--primary);
+            content: '✓';
+            color: white;
+            font-size: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
             box-shadow: 0 0 0 4px var(--primary-light);
+        }
+
+        .timeline-item.active:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: -21px;
+            top: 17px;
+            width: 2px;
+            height: calc(100% + 13px);
+            background: var(--primary);
+            z-index: 0;
+            transform: translateX(5px);
         }
 
         .timeline-item h4 {
@@ -215,17 +242,24 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>SYSDOS DRY</h1>
+            <h1>SYSDOS DRY V2</h1>
         </div>
 
         <div class="card">
-            <div class="status-badge {{ strtolower($transaction->order_status) == 'received' ? 'status-received' : (strtolower($transaction->order_status) == 'production' ? 'status-production' : 'status-finished') }}">
+            <div class="status-badge {{ 
+                strtolower($transaction->order_status) == 'received' ? 'status-received' : (
+                strtolower($transaction->order_status) == 'production' ? 'status-production' : (
+                strtolower($transaction->order_status) == 'finished' ? 'status-finished' : (
+                strtolower($transaction->order_status) == 'delivered' ? 'status-delivered' : 'status-received')))
+            }}">
                 @if(strtolower($transaction->order_status) == 'received')
                     Diterima (Antrian)
                 @elseif(strtolower($transaction->order_status) == 'production')
                     Dalam Proses Cuci/Setrika
                 @elseif(strtolower($transaction->order_status) == 'finished')
                     Selesai & Siap Diambil
+                @elseif(strtolower($transaction->order_status) == 'delivered')
+                    Sudah Diambil (Selesai)
                 @else
                     {{ $transaction->order_status }}
                 @endif
@@ -238,19 +272,30 @@
             </div>
 
             <div class="tracking-timeline">
-                <div class="timeline-item {{ strtolower($transaction->order_status) == 'received' || strtolower($transaction->order_status) == 'production' || strtolower($transaction->order_status) == 'finished' ? 'active' : '' }}">
-                    <h4>Order Diterima</h4>
-                    <p>Pesanan Anda telah kami terima dan masuk antrian.</p>
+                @php
+                    $status = trim(strtolower($transaction->order_status));
+                    $steps = [
+                        ['id' => 'received', 'label' => 'Order Diterima', 'desc' => 'Pesanan Anda telah kami terima dan masuk antrian.', 'active' => ['received', 'production', 'finished', 'delivered']],
+                        ['id' => 'production', 'label' => 'Proses Produksi', 'desc' => 'Pakaian sedang dicuci, dikeringkan, atau disetrika.', 'active' => ['production', 'finished', 'delivered']],
+                        ['id' => 'finished', 'label' => 'Selesai', 'desc' => 'Pesanan sudah rapi dan siap untuk Anda ambil.', 'active' => ['finished', 'delivered']],
+                        ['id' => 'delivered', 'label' => 'Sudah Diambil', 'desc' => 'Pesanan telah diserahkan kepada pelanggan.', 'active' => ['delivered']],
+                    ];
+                @endphp
+
+                @foreach($steps as $step)
+                <div class="timeline-item {{ in_array($status, $step['active']) ? 'active' : '' }}">
+                    <h4>{{ $step['label'] }}</h4>
+                    <p>{{ $step['desc'] }}</p>
                 </div>
-                <div class="timeline-item {{ strtolower($transaction->order_status) == 'production' || strtolower($transaction->order_status) == 'finished' ? 'active' : '' }}">
-                    <h4>Proses Produksi</h4>
-                    <p>Pakaian sedang dicuci, dikeringkan, atau disetrika.</p>
-                </div>
-                <div class="timeline-item {{ strtolower($transaction->order_status) == 'finished' ? 'active' : '' }}">
-                    <h4>Selesai</h4>
-                    <p>Pesanan sudah rapi dan siap untuk Anda ambil.</p>
-                </div>
+                @endforeach
             </div>
+
+            @if($transaction->proof_image_path)
+            <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #eee;">
+                <h4 style="font-size: 14px; margin-bottom: 10px; color: var(--text-muted);">Bukti Serah Terima:</h4>
+                <img src="{{ asset($transaction->proof_image_path) }}" alt="Bukti Foto" class="proof-image">
+            </div>
+            @endif
         </div>
 
         <div class="card">

@@ -20,3 +20,4 @@ Route::post('/sync/members', [SyncController::class, 'uploadMember']);
 Route::post('/sync/expenses', [SyncController::class, 'uploadExpense']);
 Route::post('/sync/update-outlet', [SyncController::class, 'updateOutlet']);
 Route::post('/sync/services', [SyncController::class, 'uploadService']);
+Route::post('/sync/upload-proof', [SyncController::class, 'uploadProofImage']);
