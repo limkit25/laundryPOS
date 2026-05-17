@@ -280,4 +280,52 @@ class SyncController extends Controller
 
         return response()->json(['message' => 'Expense synced', 'id' => $expense->id]);
     }
+
+    public function uploadShift(Request $request)
+    {
+        $outlet = $this->validateToken($request);
+        if (!$outlet) return response()->json(['message' => 'Unauthorized'], 401);
+
+        if (!\Illuminate\Support\Facades\Schema::hasTable('cashier_shifts')) {
+            \Illuminate\Support\Facades\Schema::create('cashier_shifts', function ($table) {
+                $table->id();
+                $table->unsignedBigInteger('outlet_id')->nullable();
+                $table->string('cashier_name');
+                $table->dateTime('start_time');
+                $table->dateTime('end_time')->nullable();
+                $table->decimal('starting_cash', 15, 2);
+                $table->decimal('sold_cash', 15, 2)->default(0.00);
+                $table->decimal('sold_non_cash', 15, 2)->default(0.00);
+                $table->decimal('expected_closing_cash', 15, 2)->default(0.00);
+                $table->decimal('actual_closing_cash', 15, 2)->nullable();
+                $table->decimal('difference', 15, 2)->nullable();
+                $table->text('notes')->nullable();
+                $table->string('status')->default('open');
+                $table->timestamps();
+            });
+        }
+
+        $data = $request->all();
+        
+        $shift = \App\Models\CashierShift::updateOrCreate(
+            [
+                'outlet_id' => $outlet->id,
+                'cashier_name' => $data['cashier_name'],
+                'start_time' => $data['start_time'],
+            ],
+            [
+                'end_time' => $data['end_time'] ?? null,
+                'starting_cash' => $data['starting_cash'] ?? 0,
+                'sold_cash' => $data['sold_cash'] ?? 0,
+                'sold_non_cash' => $data['sold_non_cash'] ?? 0,
+                'expected_closing_cash' => $data['expected_closing_cash'] ?? 0,
+                'actual_closing_cash' => $data['actual_closing_cash'] ?? null,
+                'difference' => $data['difference'] ?? null,
+                'notes' => $data['notes'] ?? null,
+                'status' => $data['status'] ?? 'open',
+            ]
+        );
+
+        return response()->json(['message' => 'Shift synced', 'id' => $shift->id]);
+    }
 }

@@ -26,11 +26,11 @@
 		<ul class="sidebar-nav">
             <li class="sidebar-header">Monitoring & Laporan</li>
             
-			<li class="sidebar-item {{ request()->is('reports*') || request()->is('/') ? 'active' : '' }}">
-				<a data-bs-target="#monitoring" data-bs-toggle="collapse" class="sidebar-link {{ request()->is('reports*') || request()->is('/') ? '' : 'collapsed' }}">
+			<li class="sidebar-item {{ request()->is('reports*') || request()->is('/') || request()->is('shifts*') ? 'active' : '' }}">
+				<a data-bs-target="#monitoring" data-bs-toggle="collapse" class="sidebar-link {{ request()->is('reports*') || request()->is('/') || request()->is('shifts*') ? '' : 'collapsed' }}">
 					<i class="align-middle" data-feather="monitor"></i> <span class="align-middle">Dashboard View</span>
 				</a>
-				<ul id="monitoring" class="sidebar-dropdown list-unstyled collapse {{ request()->is('reports*') || request()->is('/') ? 'show' : '' }}" data-bs-parent="#sidebar">
+				<ul id="monitoring" class="sidebar-dropdown list-unstyled collapse {{ request()->is('reports*') || request()->is('/') || request()->is('shifts*') ? 'show' : '' }}" data-bs-parent="#sidebar">
 					<li class="sidebar-item {{ request()->is('/') ? 'active' : '' }}">
 						<a class="sidebar-link" href="{{ url('/') }}">
 							<i class="align-middle me-1" data-feather="grid" style="width: 14px; height: 14px;"></i> Dashboard
@@ -39,6 +39,11 @@
 					<li class="sidebar-item {{ request()->is('reports*') ? 'active' : '' }}">
 						<a class="sidebar-link" href="{{ route('reports.index') }}">
 							<i class="align-middle me-1" data-feather="trending-up" style="width: 14px; height: 14px;"></i> Analisa Bisnis
+						</a>
+					</li>
+					<li class="sidebar-item {{ request()->is('shifts*') ? 'active' : '' }}">
+						<a class="sidebar-link" href="{{ route('shifts.index') }}">
+							<i class="align-middle me-1" data-feather="clock" style="width: 14px; height: 14px;"></i> Laporan Shift Kasir
 						</a>
 					</li>
 				</ul>

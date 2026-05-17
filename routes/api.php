@@ -22,3 +22,4 @@ Route::post('/sync/update-outlet', [SyncController::class, 'updateOutlet']);
 Route::post('/sync/services', [SyncController::class, 'uploadService']);
 Route::post('/sync/upload-proof', [SyncController::class, 'uploadProofImage']);
 Route::post('/sync/upload-intake', [SyncController::class, 'uploadIntakeImage']);
+Route::post('/sync/shifts', [SyncController::class, 'uploadShift']);

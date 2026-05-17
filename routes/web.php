@@ -13,6 +13,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PublicTransactionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ShiftReportController;
 
 Route::get('/track/{invoice_number}', [PublicTransactionController::class, 'track'])->name('public.track');
 
@@ -78,6 +79,8 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('users', UserController::class);
 
     Route::post('switch-outlet', [\App\Http\Controllers\OutletSwitcherController::class, 'switch'])->name('outlets.switch');
+
+    Route::get('shifts', [ShiftReportController::class, 'index'])->name('shifts.index');
 
     Route::get('profile', [ProfileController::class, 'index'])->name('profile');
     Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
