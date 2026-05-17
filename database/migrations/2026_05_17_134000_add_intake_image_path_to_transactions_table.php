@@ -8,9 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('transactions', function (Blueprint $table) {
-            $table->string('intake_image_path')->nullable()->after('proof_image_path');
-        });
+        if (!Schema::hasColumn('transactions', 'intake_image_path')) {
+            Schema::table('transactions', function (Blueprint $table) {
+                $table->string('intake_image_path')->nullable()->after('proof_image_path');
+            });
+        }
     }
 
     public function down(): void
