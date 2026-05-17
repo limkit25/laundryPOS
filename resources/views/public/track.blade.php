@@ -290,6 +290,13 @@
                 @endforeach
             </div>
 
+            @if($transaction->intake_image_path)
+            <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #eee;">
+                <h4 style="font-size: 14px; margin-bottom: 10px; color: var(--text-muted);">Foto Kondisi Pakaian Masuk:</h4>
+                <img src="{{ asset($transaction->intake_image_path) }}" alt="Foto Pakaian Masuk" class="proof-image">
+            </div>
+            @endif
+
             @if($transaction->proof_image_path)
             <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #eee;">
                 <h4 style="font-size: 14px; margin-bottom: 10px; color: var(--text-muted);">Bukti Serah Terima:</h4>

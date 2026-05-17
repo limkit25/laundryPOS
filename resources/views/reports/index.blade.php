@@ -2,21 +2,21 @@
 @section('title', 'Laporan Bisnis - SYSDOS DRY')
 @section('content')
 <div class="row mb-3">
-    <div class="col-md-8">
+    <div class="col-md-5">
         <h1 class="h3 mb-3"><strong>Laporan</strong> Bisnis</h1>
     </div>
-    <div class="col-md-4">
-        <form action="{{ route('reports.index') }}" method="GET" class="row g-2">
-            <div class="col-5">
-                <input type="date" name="start_date" class="form-control form-control-sm" value="{{ $startDate->format('Y-m-d') }}">
-            </div>
-            <div class="col-5">
-                <input type="date" name="end_date" class="form-control form-control-sm" value="{{ $endDate->format('Y-m-d') }}">
-            </div>
-            <div class="col-2">
-                <button type="submit" class="btn btn-sm btn-primary w-100"><i class="align-middle" data-feather="filter"></i></button>
-            </div>
-        </form>
+    <div class="col-md-7">
+        <div class="d-flex justify-content-md-end gap-2 align-items-center flex-wrap">
+            <form action="{{ route('reports.index') }}" method="GET" class="d-flex gap-2 align-items-center">
+                <input type="date" name="start_date" class="form-control form-control-sm" value="{{ $startDate->format('Y-m-d') }}" style="width: auto;">
+                <span class="text-muted">s/d</span>
+                <input type="date" name="end_date" class="form-control form-control-sm" value="{{ $endDate->format('Y-m-d') }}" style="width: auto;">
+                <button type="submit" class="btn btn-sm btn-primary"><i class="align-middle" data-feather="filter"></i></button>
+            </form>
+            <a href="{{ route('reports.export', ['start_date' => $startDate->format('Y-m-d'), 'end_date' => $endDate->format('Y-m-d')]) }}" target="_blank" class="btn btn-sm btn-success">
+                <i class="align-middle me-1" data-feather="printer"></i> Cetak PDF
+            </a>
+        </div>
     </div>
 </div>
 

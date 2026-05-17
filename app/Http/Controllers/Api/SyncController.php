@@ -102,6 +102,13 @@ class SyncController extends Controller
         $data = $request->all();
 
         try {
+            // Auto-heal column if missing
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('transactions', 'intake_image_path')) {
+                \Illuminate\Support\Facades\Schema::table('transactions', function ($table) {
+                    $table->string('intake_image_path')->nullable()->after('proof_image_path');
+                });
+            }
+
             return DB::transaction(function () use ($data, $outlet) {
                 $transaction = Transaction::updateOrCreate(
                     ['invoice_number' => $data['invoice_number']],
@@ -114,6 +121,7 @@ class SyncController extends Controller
                         'payment_method' => $data['payment_method'] ?? 'Tunai',
                         'order_status' => $data['order_status'] ?? 'Received',
                         'proof_image_path' => $data['proof_image_path'] ?? null,
+                        'intake_image_path' => $data['intake_image_path'] ?? null,
                         'created_at' => $data['created_at'] ?? now(),
                     ]
                 );
@@ -181,6 +189,56 @@ class SyncController extends Controller
             return response()->json([
                 'message' => 'Proof image uploaded successfully',
                 'url' => asset($transaction->proof_image_path)
+            ]);
+        }
+
+        return response()->json(['message' => 'No image provided'], 400);
+    }
+
+    public function uploadIntakeImage(Request $request)
+    {
+        $outlet = $this->validateToken($request);
+        if (!$outlet) return response()->json(['message' => 'Unauthorized'], 401);
+
+        $request->validate([
+            'invoice_number' => 'required',
+            'image' => 'required|image|max:5120', // Max 5MB
+        ]);
+
+        // Auto-heal column if missing
+        if (!\Illuminate\Support\Facades\Schema::hasColumn('transactions', 'intake_image_path')) {
+            \Illuminate\Support\Facades\Schema::table('transactions', function ($table) {
+                $table->string('intake_image_path')->nullable()->after('proof_image_path');
+            });
+        }
+
+        $transaction = Transaction::where('invoice_number', $request->invoice_number)
+            ->where('outlet_id', $outlet->id)
+            ->first();
+
+        if (!$transaction) {
+            return response()->json(['message' => 'Transaction not found'], 404);
+        }
+
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $filename = $request->invoice_number . '_' . time() . '.' . $file->getClientOriginalExtension();
+            
+            // Pastikan folder public/intakes ada
+            if (!\Illuminate\Support\Facades\File::exists(public_path('intakes'))) {
+                \Illuminate\Support\Facades\File::makeDirectory(public_path('intakes'), 0755, true);
+            }
+            
+            // Simpan langsung ke folder public untuk menghindari masalah symlink
+            $file->move(public_path('intakes'), $filename);
+            
+            // Update transaction with the public path
+            $transaction->intake_image_path = 'intakes/' . $filename;
+            $transaction->save();
+
+            return response()->json([
+                'message' => 'Intake image uploaded successfully',
+                'url' => asset($transaction->intake_image_path)
             ]);
         }
 
