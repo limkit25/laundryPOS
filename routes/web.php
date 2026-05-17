@@ -12,6 +12,7 @@ use App\Http\Controllers\WebAuthController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PublicTransactionController;
+use App\Http\Controllers\ProfileController;
 
 Route::get('/track/{invoice_number}', [PublicTransactionController::class, 'track'])->name('public.track');
 
@@ -64,12 +65,21 @@ Route::middleware(['auth'])->group(function () {
     Route::get('transactions/production', [TransactionController::class, 'production'])->name('transactions.production');
     Route::get('transactions', [TransactionController::class, 'index'])->name('transactions.index');
     Route::get('transactions/{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
+    Route::post('transactions/{transaction}/update-status', [TransactionController::class, 'updateStatus'])->name('transactions.update-status');
     
     Route::get('reports/export', [ReportController::class, 'export'])->name('reports.export');
+    Route::get('reports/csv', [ReportController::class, 'exportCsv'])->name('reports.csv');
     Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
     
     Route::get('expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+    Route::get('expenses/create', [ExpenseController::class, 'create'])->name('expenses.create');
+    Route::post('expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+    Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
     Route::resource('users', UserController::class);
 
     Route::post('switch-outlet', [\App\Http\Controllers\OutletSwitcherController::class, 'switch'])->name('outlets.switch');
+
+    Route::get('profile', [ProfileController::class, 'index'])->name('profile');
+    Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 });

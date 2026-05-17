@@ -119,4 +119,55 @@ class ReportController extends Controller
             'topServices', 'paymentMethods', 'topMembers'
         ));
     }
+
+    public function exportCsv(Request $request)
+    {
+        $startDate = $request->start_date ? Carbon::parse($request->start_date)->startOfDay() : Carbon::now()->startOfMonth();
+        $endDate = $request->end_date ? Carbon::parse($request->end_date)->endOfDay() : Carbon::now()->endOfMonth();
+        
+        $outletIds = auth()->user()->activeOutletIds();
+
+        $transactions = Transaction::with(['outlet', 'items.service'])
+            ->whereIn('outlet_id', $outletIds)
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->latest()
+            ->get();
+
+        $filename = "laporan_sysdos_" . $startDate->format('Ymd') . "_to_" . $endDate->format('Ymd') . ".csv";
+
+        $headers = [
+            "Content-type"        => "text/csv; charset=UTF-8",
+            "Content-Disposition" => "attachment; filename=$filename",
+            "Pragma"              => "no-cache",
+            "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
+            "Expires"             => "0"
+        ];
+
+        $columns = ['Nota', 'Tanggal', 'Pelanggan', 'No. HP', 'Status Bayar', 'Status Order', 'Total Tagihan'];
+
+        $callback = function() use($transactions, $columns) {
+            $file = fopen('php://output', 'w');
+            
+            // Add UTF-8 BOM for Excel compatibility
+            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
+            
+            fputcsv($file, $columns, ';');
+
+            foreach ($transactions as $trx) {
+                fputcsv($file, [
+                    $trx->invoice_number,
+                    $trx->created_at->format('Y-m-d H:i:s'),
+                    $trx->customer_name,
+                    $trx->customer_phone,
+                    $trx->payment_status,
+                    $trx->order_status,
+                    $trx->total_amount
+                ], ';');
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
 }

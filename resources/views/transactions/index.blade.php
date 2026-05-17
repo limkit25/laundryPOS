@@ -4,10 +4,11 @@
 <h1 class="h3 mb-3"><strong>Rekap</strong> Seluruh Transaksi</h1>
 
 <div class="mb-3">
-    <form action="{{ route('transactions.index') }}" method="GET" class="row g-2">
+    <form action="{{ route('transactions.index') }}" method="GET" class="row g-2 align-items-end">
         <div class="col-auto">
-            <select name="status" class="form-select">
-                <option value="">-- Semua Status Order --</option>
+            <label class="form-label small text-muted mb-1">Status</label>
+            <select name="status" class="form-select form-select-sm">
+                <option value="">-- Semua Status --</option>
                 <option value="Received" {{ request('status') == 'Received' ? 'selected' : '' }}>Received (Antrian)</option>
                 <option value="Production" {{ request('status') == 'Production' ? 'selected' : '' }}>Production (Proses)</option>
                 <option value="Finished" {{ request('status') == 'Finished' ? 'selected' : '' }}>Finished (Selesai)</option>
@@ -16,8 +17,20 @@
             </select>
         </div>
         <div class="col-auto">
-            <button type="submit" class="btn btn-primary">Filter</button>
-            <a href="{{ route('transactions.index') }}" class="btn btn-secondary">Reset</a>
+            <label class="form-label small text-muted mb-1">Dari</label>
+            <input type="date" name="start_date" class="form-control form-control-sm" value="{{ request('start_date') }}">
+        </div>
+        <div class="col-auto">
+            <label class="form-label small text-muted mb-1">Sampai</label>
+            <input type="date" name="end_date" class="form-control form-control-sm" value="{{ request('end_date') }}">
+        </div>
+        <div class="col-auto">
+            <label class="form-label small text-muted mb-1">Cari</label>
+            <input type="text" name="search" class="form-control form-control-sm" placeholder="Nama / No. HP / No. Nota" value="{{ request('search') }}">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+            <a href="{{ route('transactions.index') }}" class="btn btn-secondary btn-sm">Reset</a>
         </div>
     </form>
 </div>

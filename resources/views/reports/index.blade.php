@@ -16,6 +16,9 @@
             <a href="{{ route('reports.export', ['start_date' => $startDate->format('Y-m-d'), 'end_date' => $endDate->format('Y-m-d')]) }}" target="_blank" class="btn btn-sm btn-success">
                 <i class="align-middle me-1" data-feather="printer"></i> Cetak PDF
             </a>
+            <a href="{{ route('reports.csv', ['start_date' => $startDate->format('Y-m-d'), 'end_date' => $endDate->format('Y-m-d')]) }}" class="btn btn-sm btn-info">
+                <i class="align-middle me-1" data-feather="download"></i> Unduh Excel / CSV
+            </a>
         </div>
     </div>
 </div>

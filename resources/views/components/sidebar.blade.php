@@ -112,8 +112,8 @@
                         </a>
 					</li>
 					@endif
-					<li class="sidebar-item">
-						<a class="sidebar-link" href="#">
+					<li class="sidebar-item {{ request()->is('profile*') ? 'active' : '' }}">
+						<a class="sidebar-link" href="{{ route('profile') }}">
                             <i class="align-middle me-1" data-feather="user" style="width: 14px; height: 14px;"></i> Profil Saya
                         </a>
 					</li>

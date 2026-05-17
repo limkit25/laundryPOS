@@ -5,6 +5,13 @@
     <a href="{{ route('transactions.index') }}" class="btn btn-secondary btn-sm"> Kembali</a>
 </div>
 <h1 class="h3 mb-3">Detail Nota <strong>#{{ $transaction->invoice_number }}</strong></h1>
+
+@if(session('success'))
+<div class="alert alert-success alert-dismissible fade show" role="alert">
+    {{ session('success') }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+@endif
 <div class="row">
     <div class="col-md-8">
         <div class="card">
@@ -38,6 +45,16 @@
                 <hr>
                 <p><strong>Status Bayar:</strong> {{ $transaction->payment_status }}</p>
                 <p><strong>Status Order:</strong> {{ $transaction->order_status }}</p>
+                <p><strong>Metode Pembayaran:</strong> <span class="badge bg-info">{{ $transaction->payment_method ?? '-' }}</span></p>
+                @if($transaction->estimation_date)
+                <p><strong>Estimasi Selesai:</strong> {{ \Carbon\Carbon::parse($transaction->estimation_date)->translatedFormat('d M Y, H:i') }}</p>
+                @endif
+                @if($transaction->discount > 0)
+                <p><strong>Diskon:</strong> <span class="text-danger">- Rp {{ number_format($transaction->discount, 0, ',', '.') }}</span></p>
+                @endif
+                @if($transaction->notes)
+                <p><strong>Catatan:</strong> <em>{{ $transaction->notes }}</em></p>
+                @endif
                 <hr>
                 <div class="mb-3">
                     <label class="form-label text-muted">Nota Online (Share ke Customer)</label>
@@ -53,24 +70,53 @@
                     @endif
                 </div>
             </div>
+        <!-- Kelola Status Pesanan -->
+        <div class="card mt-3">
+            <div class="card-header"><h5 class="card-title mb-0">Kelola Status Pesanan</h5></div>
+            <div class="card-body">
+                <form action="{{ route('transactions.update-status', $transaction->id) }}" method="POST">
+                    @csrf
+                    <div class="mb-3">
+                        <label for="order_status" class="form-label text-muted">Ubah Status</label>
+                        <select name="order_status" id="order_status" class="form-select">
+                            <option value="Received" {{ $transaction->order_status == 'Received' ? 'selected' : '' }}>Diterima (Antrian)</option>
+                            <option value="Production" {{ $transaction->order_status == 'Production' ? 'selected' : '' }}>Dalam Proses</option>
+                            <option value="Finished" {{ $transaction->order_status == 'Finished' ? 'selected' : '' }}>Selesai</option>
+                            <option value="Delivered" {{ $transaction->order_status == 'Delivered' ? 'selected' : '' }}>Sudah Diambil (Arsip)</option>
+                            <option value="Cancelled" {{ $transaction->order_status == 'Cancelled' ? 'selected' : '' }}>Dibatalkan</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Perbarui Status</button>
+                </form>
+            </div>
         </div>
-        <script>
-            function copyTrackingLink() {
-                var copyText = document.getElementById("trackingLink");
-                copyText.select();
-                copyText.setSelectionRange(0, 99999);
-                navigator.clipboard.writeText(copyText.value);
-                alert("Link berhasil disalin!");
-            }
-        </script>
+
+        @if($transaction->intake_image_path)
+        <div class="card mt-3">
+            <div class="card-header"><h5 class="card-title mb-0">Foto Kondisi Pakaian Masuk</h5></div>
+            <div class="card-body text-center">
+                <img src="{{ asset($transaction->intake_image_path) }}" class="img-fluid rounded" alt="Foto Pakaian Masuk">
+            </div>
+        </div>
+        @endif
+
         @if($transaction->proof_image_path)
-        <div class="card">
+        <div class="card mt-3">
             <div class="card-header"><h5 class="card-title mb-0">Bukti Serah Terima</h5></div>
             <div class="card-body text-center">
-                <img src="{{ asset('storage/' . $transaction->proof_image_path) }}" class="img-fluid rounded" alt="Bukti">
+                <img src="{{ asset($transaction->proof_image_path) }}" class="img-fluid rounded" alt="Bukti">
             </div>
         </div>
         @endif
     </div>
 </div>
+<script>
+    function copyTrackingLink() {
+        var copyText = document.getElementById("trackingLink");
+        copyText.select();
+        copyText.setSelectionRange(0, 99999);
+        navigator.clipboard.writeText(copyText.value);
+        alert("Link berhasil disalin!");
+    }
+</script>
 @endsection

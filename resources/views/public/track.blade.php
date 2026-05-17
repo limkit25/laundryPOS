@@ -271,6 +271,28 @@
                 <p>{{ $transaction->created_at->translatedFormat('d F Y, H:i') }}</p>
             </div>
 
+            <!-- Live Progress / Countdown Timer -->
+            @if(in_array(strtolower($transaction->order_status), ['received', 'production']))
+            <div id="countdown-card" style="margin-top: 25px; padding: 15px; background: linear-gradient(135deg, #e6f0eb 0%, #d2e6dc 100%); border-radius: 12px; border: 1px solid #c3e0d2; box-shadow: 0 4px 15px rgba(0,0,0,0.02);">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="font-size: 13px; font-weight: 600; color: var(--primary);">Live Tracking Progress:</span>
+                    <span id="countdown-timer" style="font-family: monospace; font-size: 14px; font-weight: 700; color: #dc3545; background: #fff; padding: 2px 8px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">--:--:--</span>
+                </div>
+                <div style="width: 100%; height: 8px; background: rgba(0, 90, 50, 0.1); border-radius: 100px; overflow: hidden; position: relative;">
+                    <div id="countdown-progress" style="width: 30%; height: 100%; background: var(--primary); border-radius: 100px; transition: width 0.5s ease; box-shadow: 0 0 8px rgba(0, 90, 50, 0.4);"></div>
+                </div>
+                <p style="font-size: 11px; color: var(--text-muted); margin-top: 6px; text-align: center; margin-bottom: 0;">Estimasi pengerjaan standar 24 jam selesai.</p>
+            </div>
+            @else
+            <div style="margin-top: 25px; padding: 15px; background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); border-radius: 12px; border: 1px solid #a5d6a7; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.02);">
+                <div style="display: flex; align-items: center; justify-content: center; color: #2e7d32; font-weight: 700; font-size: 14px; gap: 6px;">
+                    <i data-feather="check-circle" style="width: 18px; height: 18px;"></i>
+                    Cucian Selesai Diproses!
+                </div>
+                <p style="font-size: 11px; color: #4caf50; margin-top: 4px; margin-bottom: 0;">Pakaian siap diambil atau sudah diserahterimakan.</p>
+            </div>
+            @endif
+
             <div class="tracking-timeline">
                 @php
                     $status = trim(strtolower($transaction->order_status));
@@ -317,6 +339,16 @@
             </div>
 
             <div class="total-section">
+                @if($transaction->discount > 0)
+                <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px;">
+                    <span style="color: var(--text-muted);">Subtotal</span>
+                    <span>Rp {{ number_format($transaction->total_amount + $transaction->discount, 0, ',', '.') }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: #dc3545;">
+                    <span>Diskon</span>
+                    <span>- Rp {{ number_format($transaction->discount, 0, ',', '.') }}</span>
+                </div>
+                @endif
                 <div class="total-row">
                     <span>Total Tagihan</span>
                     <span>Rp {{ number_format($transaction->total_amount, 0, ',', '.') }}</span>
@@ -347,6 +379,45 @@
 
     <script>
         feather.replace();
+
+        @if(in_array(strtolower($transaction->order_status), ['received', 'production']))
+        (function() {
+            const createdAt = new Date("{{ $transaction->created_at->toIso8601String() }}").getTime();
+            const targetTime = new Date("{{ $transaction->created_at->addHours(24)->toIso8601String() }}").getTime();
+            const totalDuration = targetTime - createdAt;
+
+            function updateCountdown() {
+                const now = new Date().getTime();
+                const distance = targetTime - now;
+
+                if (distance < 0) {
+                    document.getElementById("countdown-timer").innerHTML = "SEGERA";
+                    document.getElementById("countdown-timer").style.color = "var(--primary)";
+                    document.getElementById("countdown-progress").style.width = "100%";
+                    return;
+                }
+
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                const formatted = 
+                    String(hours).padStart(2, '0') + ":" + 
+                    String(minutes).padStart(2, '0') + ":" + 
+                    String(seconds).padStart(2, '0');
+
+                document.getElementById("countdown-timer").innerHTML = formatted;
+
+                // Progress Bar
+                const elapsed = now - createdAt;
+                const percentage = Math.min(100, Math.max(0, (elapsed / totalDuration) * 100));
+                document.getElementById("countdown-progress").style.width = percentage.toFixed(2) + "%";
+            }
+
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+        })();
+        @endif
     </script>
 </body>
 </html>
