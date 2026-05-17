@@ -14,6 +14,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PublicTransactionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ShiftReportController;
+use App\Http\Controllers\PaymentMethodController;
+use App\Http\Controllers\VoucherController;
 
 Route::get('/track/{invoice_number}', [PublicTransactionController::class, 'track'])->name('public.track');
 
@@ -58,6 +60,8 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('outlets', OutletController::class);
     Route::resource('services', ServiceController::class);
     Route::resource('membership-packages', MembershipPackageController::class);
+    Route::resource('payment-methods', PaymentMethodController::class);
+    Route::resource('vouchers', VoucherController::class);
     
     Route::get('members/{member}/subscribe', [MemberController::class, 'subscribe'])->name('members.subscribe');
     Route::post('members/{member}/subscribe', [MemberController::class, 'processSubscribe'])->name('members.subscribe.process');

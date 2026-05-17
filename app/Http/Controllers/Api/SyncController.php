@@ -45,6 +45,11 @@ class SyncController extends Controller
         $outlet = $this->validateToken($request);
         if (!$outlet) return response()->json(['message' => 'Unauthorized'], 401);
 
+        // Auto-Heal Migrations
+        if (!\Illuminate\Support\Facades\Schema::hasTable('payment_methods') || !\Illuminate\Support\Facades\Schema::hasTable('vouchers') || !\Illuminate\Support\Facades\Schema::hasColumn('transactions', 'discount')) {
+            \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+        }
+
         return response()->json([
             'outlet' => $outlet,
             'services' => Service::whereHas('outlets', function($q) use ($outlet) {
@@ -54,6 +59,12 @@ class SyncController extends Controller
                 $q->where('outlets.id', $outlet->id);
             })->get(),
             'members' => Member::all(),
+            'payment_methods' => \App\Models\PaymentMethod::where('is_active', true)->where(function($q) use ($outlet) {
+                $q->whereNull('outlet_id')->orWhere('outlet_id', $outlet->id);
+            })->get(),
+            'vouchers' => \App\Models\Voucher::where('is_active', true)->where(function($q) use ($outlet) {
+                $q->whereNull('outlet_id')->orWhere('outlet_id', $outlet->id);
+            })->get(),
             'transactions' => Transaction::where('outlet_id', $outlet->id)->latest()->take(100)->get(),
         ]);
     }
@@ -117,6 +128,8 @@ class SyncController extends Controller
                         'customer_name' => $data['customer_name'] ?? 'Pelanggan',
                         'customer_phone' => $data['customer_phone'],
                         'total_amount' => $data['total_amount'] ?? 0,
+                        'discount' => $data['discount'] ?? 0,
+                        'voucher_code' => $data['voucher_code'] ?? null,
                         'payment_status' => $data['payment_status'] ?? 'Unpaid',
                         'payment_method' => $data['payment_method'] ?? 'Tunai',
                         'order_status' => $data['order_status'] ?? 'Received',

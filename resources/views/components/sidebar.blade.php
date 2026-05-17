@@ -76,11 +76,11 @@
 
 			<li class="sidebar-header">Data Master</li>
 
-			<li class="sidebar-item {{ request()->is('services*') || request()->is('membership-packages*') || request()->is('members*') ? 'active' : '' }}">
-				<a data-bs-target="#master" data-bs-toggle="collapse" class="sidebar-link {{ request()->is('services*') || request()->is('membership-packages*') || request()->is('members*') ? '' : 'collapsed' }}">
+			<li class="sidebar-item {{ request()->is('services*') || request()->is('membership-packages*') || request()->is('members*') || request()->is('payment-methods*') || request()->is('vouchers*') ? 'active' : '' }}">
+				<a data-bs-target="#master" data-bs-toggle="collapse" class="sidebar-link {{ request()->is('services*') || request()->is('membership-packages*') || request()->is('members*') || request()->is('payment-methods*') || request()->is('vouchers*') ? '' : 'collapsed' }}">
 					<i class="align-middle" data-feather="layers"></i> <span class="align-middle">Katalog Master</span>
 				</a>
-				<ul id="master" class="sidebar-dropdown list-unstyled collapse {{ request()->is('services*') || request()->is('membership-packages*') || request()->is('members*') ? 'show' : '' }}" data-bs-parent="#sidebar">
+				<ul id="master" class="sidebar-dropdown list-unstyled collapse {{ request()->is('services*') || request()->is('membership-packages*') || request()->is('members*') || request()->is('payment-methods*') || request()->is('vouchers*') ? 'show' : '' }}" data-bs-parent="#sidebar">
 					<li class="sidebar-item {{ request()->is('services*') ? 'active' : '' }}">
 						<a class="sidebar-link" href="{{ route('services.index') }}">
 							<i class="align-middle me-1" data-feather="tag" style="width: 14px; height: 14px;"></i> Katalog Layanan
@@ -89,6 +89,16 @@
 					<li class="sidebar-item {{ request()->is('membership-packages*') ? 'active' : '' }}">
 						<a class="sidebar-link" href="{{ route('membership-packages.index') }}">
 							<i class="align-middle me-1" data-feather="package" style="width: 14px; height: 14px;"></i> Paket Membership
+						</a>
+					</li>
+					<li class="sidebar-item {{ request()->is('payment-methods*') ? 'active' : '' }}">
+						<a class="sidebar-link" href="{{ route('payment-methods.index') }}">
+							<i class="align-middle me-1" data-feather="credit-card" style="width: 14px; height: 14px;"></i> Metode Pembayaran
+						</a>
+					</li>
+					<li class="sidebar-item {{ request()->is('vouchers*') ? 'active' : '' }}">
+						<a class="sidebar-link" href="{{ route('vouchers.index') }}">
+							<i class="align-middle me-1" data-feather="percent" style="width: 14px; height: 14px;"></i> Voucher Promo
 						</a>
 					</li>
 					<li class="sidebar-item {{ request()->is('members*') ? 'active' : '' }}">

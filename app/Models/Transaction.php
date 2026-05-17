@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Transaction extends Model
 {
-    protected $fillable = ['invoice_number', 'outlet_id', 'customer_name', 'customer_phone', 'total_amount', 'payment_status', 'order_status', 'proof_image_path'];
+    protected $fillable = ['invoice_number', 'outlet_id', 'customer_name', 'customer_phone', 'total_amount', 'discount', 'voucher_code', 'payment_status', 'order_status', 'proof_image_path'];
 
     public function outlet()
     {
