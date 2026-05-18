@@ -17,7 +17,7 @@
     <div class="login-card">
         <div class="text-center mb-4">
             @if(\App\Models\Setting::get('logo_path'))
-                <img src="{{ asset(\App\Models\Setting::get('logo_path')) }}" alt="Logo" class="img-fluid rounded mb-2" style="max-height: 60px; object-fit: contain;">
+                <img src="{{ asset(\App\Models\Setting::get('logo_path')) }}" alt="Logo" class="img-fluid rounded mb-2" style="max-height: 85px; object-fit: contain;">
             @else
                 <h2 class="brand-text">{{ \App\Models\Setting::get('app_name', 'SYSDOS DRY') }}</h2>
             @endif

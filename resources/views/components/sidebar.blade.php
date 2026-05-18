@@ -19,9 +19,9 @@
     </style>
 
 	<div class="sidebar-content js-simplebar">
-		<a class="sidebar-brand d-flex align-items-center justify-content-center" href="{{ url('/') }}">
+		<a class="sidebar-brand d-flex align-items-center justify-content-center" href="{{ url('/') }}" style="padding: 1.2rem 1.5rem;">
 			@if(\App\Models\Setting::get('logo_path'))
-				<img src="{{ asset(\App\Models\Setting::get('logo_path')) }}" alt="Logo" class="me-2 rounded" style="max-height: 40px; max-width: 180px; object-fit: contain; background: white; padding: 2px;">
+				<img src="{{ asset(\App\Models\Setting::get('logo_path')) }}" alt="Logo" class="me-2 rounded" style="max-height: 55px; max-width: 220px; object-fit: contain; background: white; padding: 3px; box-shadow: 0 2px 4px rgba(0,0,0,0.08);">
 			@else
 				<span class="align-middle">{{ \App\Models\Setting::get('app_name', 'SYSDOS DRY') }}</span>
 			@endif
