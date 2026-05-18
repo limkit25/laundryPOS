@@ -16,6 +16,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ShiftReportController;
 use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\VoucherController;
+use App\Http\Controllers\SettingController;
 
 Route::get('/track/{invoice_number}', [PublicTransactionController::class, 'track'])->name('public.track');
 
@@ -89,4 +90,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('profile', [ProfileController::class, 'index'])->name('profile');
     Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
+    // Settings (Superadmin only)
+    Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
+    Route::post('settings', [SettingController::class, 'update'])->name('settings.update');
+    Route::post('settings/delete-logo', [SettingController::class, 'deleteLogo'])->name('settings.delete-logo');
 });

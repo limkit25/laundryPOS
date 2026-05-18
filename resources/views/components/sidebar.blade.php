@@ -19,8 +19,12 @@
     </style>
 
 	<div class="sidebar-content js-simplebar">
-		<a class="sidebar-brand" href="{{ url('/') }}">
-			<span class="align-middle">SYSDOS DRY</span>
+		<a class="sidebar-brand d-flex align-items-center justify-content-center" href="{{ url('/') }}">
+			@if(\App\Models\Setting::get('logo_path'))
+				<img src="{{ asset(\App\Models\Setting::get('logo_path')) }}" alt="Logo" class="me-2 rounded" style="max-height: 40px; max-width: 180px; object-fit: contain; background: white; padding: 2px;">
+			@else
+				<span class="align-middle">{{ \App\Models\Setting::get('app_name', 'SYSDOS DRY') }}</span>
+			@endif
 		</a>
 
 		<ul class="sidebar-nav">
@@ -124,6 +128,11 @@
 					<li class="sidebar-item {{ request()->is('users*') ? 'active' : '' }}">
 						<a class="sidebar-link" href="{{ route('users.index') }}">
                             <i class="align-middle me-1" data-feather="shield" style="width: 14px; height: 14px;"></i> Hak Akses User
+                        </a>
+					</li>
+					<li class="sidebar-item {{ request()->is('settings*') ? 'active' : '' }}">
+						<a class="sidebar-link" href="{{ route('settings.index') }}">
+                            <i class="align-middle me-1" data-feather="image" style="width: 14px; height: 14px;"></i> Pengaturan Logo & Nama
                         </a>
 					</li>
 					@endif
